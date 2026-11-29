@@ -1,8 +1,7 @@
+using System.IO;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
-using System.Reflection;
-using System.IO;
 using UnityEngine;
 
 namespace NoInstaKills;
@@ -25,6 +24,7 @@ public class Plugin : BaseUnityPlugin
     {
         Log = Logger;
 
+        // ------------------------------------------------------ Asset Bundle Loading ------------------------------------------------------------------------------
         // Loading the asset bundle with the Mask Breaking SFX (Here because I can just use Info.Location)
         string pluginFolder = Path.GetDirectoryName(Info.Location);
 
@@ -42,16 +42,10 @@ public class Plugin : BaseUnityPlugin
         {
             MaskBreakingSFX = SFXAssetBundle.LoadAsset<AudioClip>("MaskBreakingSFX");
         }
+        // ------------------------------------------------------ Asset Bundle Loading ------------------------------------------------------------------------------
 
-        // Starting up the confg
+        // Starting up the config
         new NoInstaKillsConfig(this, Config);
-
-        // Put the mod's hooks after this check so Enabled can turn them off.
-        if (!NoInstaKillsConfig.Enabled.Value)
-        {
-            Log.LogInfo($"{MyPluginInfo.Name} is turned off in its config");
-            return;
-        }
 
         var harm = new Harmony(MyPluginInfo.Id);
         harm.PatchAll();
